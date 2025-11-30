@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master-Agent with Business Logic</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 1600px;
+            width: 100%;
+        }
+        h2 {
+            text-align: center;
+            color: #1f2937;
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+            margin: 0 0 20px 0;
+        }
+        canvas {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #fafbfc;
+        }
+        .legend {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        .legend h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            color: #374151;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 10px;
+            font-size: 12px;
+            color: #4b5563;
+        }
+        .legend-item {
+            display: flex;
+            align-items: flex-start;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .benefits {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 11px;
+            color: #6b7280;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Master-Agent with Business Logic Layer</h2>
+        <p class="subtitle">Business Logic Hub: Azure Functions • Power Automate • Strategic Knowledge | Master orchestrates cross-unit intelligence</p>
+        
+        <canvas id="architectureCanvas" width="1400" height="1000"></canvas>
+        
+        <div class="legend">
+            <h3>Architecture with Business Logic Layer:</h3>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: #8B5CF6;"></span>
+                    <span><strong>Master Agent (Center):</strong> Orchestrates intelligence with business logic processing</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: #00BCF2;"></span>
+                    <span><strong>Azure Functions:</strong> Serverless business logic execution</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: #0078D4;"></span>
+                    <span><strong>Power Automate:</strong> Workflow automation & orchestration</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: #2D7D9A;"></span>
+                    <span><strong>Strategic Knowledge:</strong> Cross-unit policies & business rules</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: #0067B8;"></span>
+                    <span><strong>BU Stacks:</strong> Supply • Demand • Procurement • Logistics • Customer Service</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: #5C6BC0;"></span>
+                    <span><strong>Users (Outer Ring):</strong> End users interact with their BU agents</span>
+                </div>
+            </div>
+            <div class="benefits">
+                <strong>Flow:</strong> BU Agents → Master (data in) • Master + Business Logic → Strategic Decisions • Master → BU Agents (insights out) • BU Agents ↔ Knowledge/Fabric/Lakehouse • Users ↔ BU Agents
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('architectureCanvas');
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+
+        const centerX = width / 2;
+        const centerY = height / 2;
+
+        const masterAgent = { x: centerX, y: centerY, radius: 50, color: '#8B5CF6' };
+        
+        // Business logic components around master
+        const businessLogic = {
+            azureFunction: { angle: 0, radius: 120, color: '#00BCF2', name: 'Azure\nFunctions' },
+            powerAutomate: { angle: Math.PI * 2/3, radius: 120, color: '#0078D4', name: 'Power\nAutomate' },
+            strategicKB: { angle: Math.PI * 4/3, radius: 120, color: '#2D7D9A', name: 'Strategic\nKnowledge' }
+        };
+
+        Object.keys(businessLogic).forEach(key => {
+            const item = businessLogic[key];
+            item.x = centerX + Math.cos(item.angle) * item.radius;
+            item.y = centerY + Math.sin(item.angle) * item.radius;
+        });
+
+        const businessUnits = [
+            { name: 'Supply', color: '#0067B8', angle: -Math.PI / 2 },
+            { name: 'Demand', color: '#00BCF2', angle: -Math.PI / 2 + Math.PI * 2 / 5 },
+            { name: 'Procurement', color: '#7FBA00', angle: -Math.PI / 2 + Math.PI * 4 / 5 },
+            { name: 'Logistics', color: '#FFB900', angle: -Math.PI / 2 + Math.PI * 6 / 5 },
+            { name: 'Customer Service', color: '#F25022', angle: -Math.PI / 2 + Math.PI * 8 / 5 }
+        ];
+
+        const agentRadius = 260;
+        const knowledgeRadius = 340;
+        const fabricRadius = 410;
+        const lakehouseRadius = 480;
+        const userRadius = 550;
+
+        businessUnits.forEach(unit => {
+            unit.agentX = centerX + Math.cos(unit.angle) * agentRadius;
+            unit.agentY = centerY + Math.sin(unit.angle) * agentRadius;
+            unit.knowledgeX = centerX + Math.cos(unit.angle) * knowledgeRadius;
+            unit.knowledgeY = centerY + Math.sin(unit.angle) * knowledgeRadius;
+            unit.fabricX = centerX + Math.cos(unit.angle) * fabricRadius;
+            unit.fabricY = centerY + Math.sin(unit.angle) * fabricRadius;
+            unit.lakehouseX = centerX + Math.cos(unit.angle) * lakehouseRadius;
+            unit.lakehouseY = centerY + Math.sin(unit.angle) * lakehouseRadius;
+            unit.userX = centerX + Math.cos(unit.angle) * userRadius;
+            unit.userY = centerY + Math.sin(unit.angle) * userRadius;
+            
+            unit.dataToMaster = [];
+            unit.masterToAgent = [];
+            unit.userToAgent = [];
+            unit.agentToUser = [];
+            unit.agentToKnowledge = [];
+            unit.knowledgeToFabric = [];
+            unit.fabricToLakehouse = [];
+            
+            for (let i = 0; i < 1; i++) {
+                unit.dataToMaster.push({ progress: 0.1 + i * 0.5, speed: 0.003, size: 2.5 });
+                unit.masterToAgent.push({ progress: 0.2 + i * 0.5, speed: 0.004, size: 2 });
+                unit.userToAgent.push({ progress: 0.1 + i * 0.5, speed: 0.005, size: 2 });
+                unit.agentToUser.push({ progress: 0.3 + i * 0.5, speed: 0.005, size: 2 });
+                unit.agentToKnowledge.push({ progress: 0.15 + i * 0.5, speed: 0.004, size: 2 });
+                unit.knowledgeToFabric.push({ progress: 0.25 + i * 0.5, speed: 0.003, size: 2 });
+                unit.fabricToLakehouse.push({ progress: 0.35 + i * 0.5, speed: 0.003, size: 2 });
+            }
+        });
+
+        let pulseRings = [];
+        let businessLogicPulses = [];
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 0, g: 0, b: 0 };
+        }
+
+        function darkenColor(hex) {
+            const rgb = hexToRgb(hex);
+            return `rgb(${Math.floor(rgb.r * 0.7)}, ${Math.floor(rgb.g * 0.7)}, ${Math.floor(rgb.b * 0.7)})`;
+        }
+
+        function drawMasterAgent(pulse) {
+            const x = masterAgent.x;
+            const y = masterAgent.y;
+            const r = masterAgent.radius;
+
+            // Business logic sphere of influence
+            const sphereRadius = 180;
+            const sphereGradient = ctx.createRadialGradient(x, y, r, x, y, sphereRadius);
+            sphereGradient.addColorStop(0, 'rgba(139, 92, 246, 0.15)');
+            sphereGradient.addColorStop(0.7, 'rgba(139, 92, 246, 0.08)');
+            sphereGradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+            ctx.fillStyle = sphereGradient;
+            ctx.beginPath();
+            ctx.arc(x, y, sphereRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sphere border
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 4]);
+            ctx.beginPath();
+            ctx.arc(x, y, sphereRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Master agent glow
+            const glowSize = r + 35 + Math.sin(pulse) * 8;
+            const gradient = ctx.createRadialGradient(x, y, r, x, y, glowSize);
+            gradient.addColorStop(0, 'rgba(139, 92, 246, 0.5)');
+            gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = masterAgent.color;
+            ctx.strokeStyle = darkenColor(masterAgent.color);
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Neural connections
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5;
+            for (let i = 0; i < 5; i++) {
+                const angle = (Math.PI * 2 / 5) * i + pulse * 0.5;
+                const x1 = x + Math.cos(angle) * 18;
+                const y1 = y + Math.sin(angle) * 18;
+                const x2 = x + Math.cos(angle) * 38;
+                const y2 = y + Math.sin(angle) * 38;
+                
+                ctx.beginPath();
+                ctx.arc(x1, y1, 6, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = masterAgent.color;
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 13px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Master Agent', x, y + r + 18);
+            ctx.fillStyle = '#666';
+            ctx.font = '9px Arial';
+            ctx.fillText('Orchestration Hub', x, y + r + 30);
+        }
+
+        function drawBusinessLogicComponent(component, pulse) {
+            const x = component.x;
+            const y = component.y;
+
+            const glowSize = 40 + Math.sin(pulse + component.angle) * 6;
+            const gradient = ctx.createRadialGradient(x, y, 15, x, y, glowSize);
+            const colorRgb = hexToRgb(component.color);
+            gradient.addColorStop(0, `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0.4)`);
+            gradient.addColorStop(1, `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0)`);
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw icon based on type
+            if (component.name.includes('Azure')) {
+                // Lightning bolt for Azure Functions
+                ctx.fillStyle = component.color;
+                ctx.strokeStyle = darkenColor(component.color);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x + 4, y - 18);
+                ctx.lineTo(x - 4, y);
+                ctx.lineTo(x + 2, y);
+                ctx.lineTo(x - 4, y + 18);
+                ctx.lineTo(x + 6, y + 4);
+                ctx.lineTo(x, y + 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = component.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, 22, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (component.name.includes('Power')) {
+                // Flow diagram for Power Automate
+                ctx.fillStyle = component.color;
+                ctx.strokeStyle = darkenColor(component.color);
+                ctx.lineWidth = 2;
+                
+                ctx.fillRect(x - 12, y - 16, 24, 10);
+                ctx.strokeRect(x - 12, y - 16, 24, 10);
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y - 6);
+                ctx.lineTo(x, y + 2);
+                ctx.stroke();
+                
+                ctx.fillRect(x - 12, y + 2, 24, 10);
+                ctx.strokeRect(x - 12, y + 2, 24, 10);
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y + 12);
+                ctx.lineTo(x - 6, y + 18);
+                ctx.lineTo(x - 2, y + 18);
+                ctx.lineTo(x - 2, y + 15);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                // Books for Strategic Knowledge
+                ctx.fillStyle = component.color;
+                ctx.strokeStyle = darkenColor(component.color);
+                ctx.lineWidth = 1.5;
+                
+                for (let i = 0; i < 3; i++) {
+                    const offset = i * 8;
+                    ctx.fillRect(x - 16, y - 12 + offset, 32, 7);
+                    ctx.strokeRect(x - 16, y - 12 + offset, 32, 7);
+                }
+                
+                ctx.fillStyle = darkenColor(component.color);
+                for (let i = 0; i < 3; i++) {
+                    const offset = i * 8;
+                    ctx.fillRect(x - 16, y - 12 + offset, 4, 7);
+                }
+            }
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 8px Arial';
+            ctx.textAlign = 'center';
+            const lines = component.name.split('\n');
+            lines.forEach((line, i) => {
+                ctx.fillText(line, x, y + 32 + i * 10);
+            });
+        }
+
+        function drawBusinessUnitAgent(unit, pulse) {
+            const x = unit.agentX;
+            const y = unit.agentY;
+
+            const glowSize = 38 + Math.sin(pulse + unit.angle) * 6;
+            const gradient = ctx.createRadialGradient(x, y, 18, x, y, glowSize);
+            const colorRgb = hexToRgb(unit.color);
+            gradient.addColorStop(0, `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0.3)`);
+            gradient.addColorStop(1, `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0)`);
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = unit.color;
+            ctx.strokeStyle = darkenColor(unit.color);
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(x, y, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(x, y, 14, 0.3, Math.PI * 2 - 0.3);
+            ctx.stroke();
+
+            ctx.fillStyle = '#00D4FF';
+            ctx.beginPath();
+            ctx.arc(x - 5, y - 3, 2, 0, Math.PI * 2);
+            ctx.arc(x + 5, y - 3, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 9px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(unit.name, x, y + 36);
+            ctx.fillStyle = '#666';
+            ctx.font = '7px Arial';
+            ctx.fillText('Agent', x, y + 46);
+        }
+
+        function drawKnowledge(x, y, color) {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = darkenColor(color);
+            ctx.lineWidth = 1.5;
+
+            for (let i = 0; i < 3; i++) {
+                const offset = i * 6;
+                ctx.fillRect(x - 12, y - 8 + offset, 24, 5);
+                ctx.strokeRect(x - 12, y - 8 + offset, 24, 5);
+            }
+
+            ctx.fillStyle = darkenColor(color);
+            for (let i = 0; i < 3; i++) {
+                const offset = i * 6;
+                ctx.fillRect(x - 12, y - 8 + offset, 3, 5);
+            }
+
+            ctx.fillStyle = '#666';
+            ctx.font = '7px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Knowledge', x, y + 14);
+        }
+
+        function drawFabric(x, y, color, pulse) {
+            const glowSize = 28 + Math.sin(pulse) * 4;
+            const gradient = ctx.createRadialGradient(x, y, 10, x, y, glowSize);
+            const colorRgb = hexToRgb(color);
+            gradient.addColorStop(0, `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0.25)`);
+            gradient.addColorStop(1, `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0)`);
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = color;
+            ctx.strokeStyle = darkenColor(color);
+            ctx.lineWidth = 1.5;
+
+            ctx.fillRect(x - 10, y - 13, 20, 15);
+            ctx.strokeRect(x - 10, y - 13, 20, 15);
+
+            ctx.fillStyle = '#00FF88';
+            const eyeGlow = Math.abs(Math.sin(pulse * 2));
+            ctx.shadowBlur = 3 * eyeGlow;
+            ctx.shadowColor = '#00FF88';
+            ctx.fillRect(x - 6, y - 9, 4, 4);
+            ctx.fillRect(x + 2, y - 9, 4, 4);
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 13);
+            ctx.lineTo(x, y - 20);
+            ctx.stroke();
+
+            ctx.fillStyle = '#00FF88';
+            ctx.beginPath();
+            ctx.arc(x, y - 20, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = color;
+            ctx.fillRect(x - 8, y + 2, 16, 8);
+            ctx.strokeRect(x - 8, y + 2, 16, 8);
+
+            ctx.fillStyle = '#666';
+            ctx.font = '7px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Fabric', x, y + 20);
+        }
+
+        function drawLakehouse(x, y, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(x, y + 5, 16, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const rgb = hexToRgb(color);
+            const lighterColor = `rgba(${Math.min(rgb.r + 50, 255)}, ${Math.min(rgb.g + 50, 255)}, ${Math.min(rgb.b + 50, 255)}, 0.7)`;
+            ctx.fillStyle = lighterColor;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(x - 14, y - 9, 28, 14);
+            ctx.strokeRect(x - 14, y - 9, 28, 14);
+
+            ctx.beginPath();
+            ctx.moveTo(x - 18, y - 9);
+            ctx.lineTo(x, y - 20);
+            ctx.lineTo(x + 18, y - 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#666';
+            ctx.font = '7px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Lakehouse', x, y + 18);
+        }
+
+        function drawUser(x, y) {
+            ctx.fillStyle = '#5C6BC0';
+            ctx.beginPath();
+            ctx.arc(x, y - 10, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(x, y + 6, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 9px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('User', x, y + 28);
+        }
+
+        function drawParticle(x, y, size, color) {
+            ctx.fillStyle = color;
+            ctx.shadowBlur = 4;
+            ctx.shadowColor = color;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawArrow(fromX, fromY, toX, toY, color) {
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            const headlen = 8;
+
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 1.5;
+
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        let frame = 0;
+
+        function animate() {
+            frame++;
+            ctx.clearRect(0, 0, width, height);
+
+            const pulse = frame * 0.05;
+
+            // Draw concentric circles
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.06)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            [agentRadius, knowledgeRadius, fabricRadius, lakehouseRadius, userRadius].forEach(radius => {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            // Draw connection lines
+            businessUnits.forEach(unit => {
+                // Agent to Master (data collection - inward)
+                ctx.strokeStyle = `${unit.color}25`;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.moveTo(unit.agentX, unit.agentY);
+                ctx.lineTo(masterAgent.x, masterAgent.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Master to Agent (one-way insight - outward with arrow)
+                const angle = Math.atan2(unit.agentY - masterAgent.y, unit.agentX - masterAgent.x);
+                const startX = masterAgent.x + Math.cos(angle) * (masterAgent.radius + 8);
+                const startY = masterAgent.y + Math.sin(angle) * (masterAgent.radius + 8);
+                const endX = unit.agentX - Math.cos(angle) * 26;
+                const endY = unit.agentY - Math.sin(angle) * 26;
+                drawArrow(startX, startY, endX, endY, 'rgba(139, 92, 246, 0.3)');
+
+                // Agent to Knowledge/Fabric/Lakehouse
+                ctx.strokeStyle = `${unit.color}20`;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(unit.agentX, unit.agentY);
+                ctx.lineTo(unit.knowledgeX, unit.knowledgeY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(unit.knowledgeX, unit.knowledgeY);
+                ctx.lineTo(unit.fabricX, unit.fabricY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(unit.fabricX, unit.fabricY);
+                ctx.lineTo(unit.lakehouseX, unit.lakehouseY);
+                ctx.stroke();
+
+                // User to Agent (bidirectional)
+                ctx.strokeStyle = 'rgba(92, 107, 192, 0.15)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(unit.userX, unit.userY);
+                ctx.lineTo(unit.agentX, unit.agentY);
+                ctx.stroke();
+            });
+
+            // Business logic connections to master
+            Object.values(businessLogic).forEach(component => {
+                ctx.strokeStyle = `${component.color}30`;
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.moveTo(component.x, component.y);
+                ctx.lineTo(masterAgent.x, masterAgent.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            // Draw components
+            drawMasterAgent(pulse);
+
+            Object.values(businessLogic).forEach(component => {
+                drawBusinessLogicComponent(component, pulse);
+            });
+
+            businessUnits.forEach(unit => {
+                drawBusinessUnitAgent(unit, pulse);
+                drawKnowledge(unit.knowledgeX, unit.knowledgeY, unit.color);
+                drawFabric(unit.fabricX, unit.fabricY, unit.color, pulse);
+                drawLakehouse(unit.lakehouseX, unit.lakehouseY, unit.color);
+                drawUser(unit.userX, unit.userY);
+            });
+
+            // Pulse rings from master
+            if (frame % 60 === 0) {
+                pulseRings.push({ radius: masterAgent.radius, alpha: 0.5, speed: 2.5 });
+            }
+
+            pulseRings.forEach((ring, index) => {
+                ctx.strokeStyle = `rgba(139, 92, 246, ${ring.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(masterAgent.x, masterAgent.y, ring.radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ring.radius += ring.speed;
+                ring.alpha -= 0.008;
+
+                if (ring.alpha <= 0) {
+                    pulseRings.splice(index, 1);
+                }
+            });
+
+            // Business logic pulses
+            if (frame % 80 === 0) {
+                Object.values(businessLogic).forEach(component => {
+                    businessLogicPulses.push({
+                        x: component.x,
+                        y: component.y,
+                        alpha: 0.8,
+                        size: 15,
+                        color: component.color
+                    });
+                });
+            }
+
+            businessLogicPulses.forEach((pulse, index) => {
+                const rgb = hexToRgb(pulse.color);
+                ctx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${pulse.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(pulse.x, pulse.y, pulse.size, 0, Math.PI * 2);
+                ctx.stroke();
+
+                pulse.size += 1.5;
+                pulse.alpha -= 0.015;
+
+                if (pulse.alpha <= 0) {
+                    businessLogicPulses.splice(index, 1);
+                }
+            });
+
+            // Update particles
+            businessUnits.forEach(unit => {
+                // User to Agent
+                unit.userToAgent.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = unit.userX + (unit.agentX - unit.userX) * t;
+                    const py = unit.userY + (unit.agentY - unit.userY) * t;
+                    drawParticle(px, py, particle.size, '#5C6BC0');
+                });
+
+                // Agent to User
+                unit.agentToUser.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = unit.agentX + (unit.userX - unit.agentX) * t;
+                    const py = unit.agentY + (unit.userY - unit.agentY) * t;
+                    drawParticle(px, py, particle.size, unit.color);
+                });
+
+                // Agent to Master (data in)
+                unit.dataToMaster.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = unit.agentX + (masterAgent.x - unit.agentX) * t;
+                    const py = unit.agentY + (masterAgent.y - unit.agentY) * t;
+                    drawParticle(px, py, particle.size, unit.color);
+                });
+
+                // Master to Agent (insights out)
+                unit.masterToAgent.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = masterAgent.x + (unit.agentX - masterAgent.x) * t;
+                    const py = masterAgent.y + (unit.agentY - masterAgent.y) * t;
+                    drawParticle(px, py, particle.size, '#8B5CF6');
+                });
+
+                // Agent to Knowledge
+                unit.agentToKnowledge.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = unit.agentX + (unit.knowledgeX - unit.agentX) * t;
+                    const py = unit.agentY + (unit.knowledgeY - unit.agentY) * t;
+                    drawParticle(px, py, particle.size, unit.color);
+                });
+
+                // Knowledge to Fabric
+                unit.knowledgeToFabric.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = unit.knowledgeX + (unit.fabricX - unit.knowledgeX) * t;
+                    const py = unit.knowledgeY + (unit.fabricY - unit.knowledgeY) * t;
+                    drawParticle(px, py, particle.size, unit.color);
+                });
+
+                // Fabric to Lakehouse
+                unit.fabricToLakehouse.forEach(particle => {
+                    particle.progress += particle.speed;
+                    if (particle.progress > 1) particle.progress = 0;
+                    const t = particle.progress;
+                    const px = unit.fabricX + (unit.lakehouseX - unit.fabricX) * t;
+                    const py = unit.fabricY + (unit.lakehouseY - unit.fabricY) * t;
+                    drawParticle(px, py, particle.size, unit.color);
+                });
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
